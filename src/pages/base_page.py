@@ -1,16 +1,20 @@
-from playwright.sync_api import Locator, Page
+from playwright.sync_api import Locator, Page, Response, expect
 
 
 class BasePage:
-    def __init__(self, page: Page, base_url: str) -> None:
+    def __init__(self, page: Page) -> None:
         self.page = page
-        self.base_url = base_url.rstrip("/")
 
-    def open(self, path: str = "") -> None:
-        self.page.goto(f"{self.base_url}/{path.lstrip('/')}")
+    def open(self, path: str = "") -> Response | None:
+        return self.page.goto(path, wait_until="domcontentloaded")
 
     def click(self, locator: Locator) -> None:
         locator.click()
 
     def fill(self, locator: Locator, value: str) -> None:
         locator.fill(value)
+
+    def should_have_url_containing(self, text: str) -> None:
+        expect(self.page).to_have_url(f"*{text}*")
+
+
