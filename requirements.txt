@@ -1,0 +1,5 @@
+pytest>=8.0
+playwright>=1.48
+pytest-xdist>=3.6
+pydantic-settings>=2.5
+ruff>=0.6
