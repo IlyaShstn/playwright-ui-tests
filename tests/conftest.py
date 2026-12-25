@@ -15,7 +15,9 @@ def playwright_instance() -> Generator[Playwright, None, None]:
 
 @pytest.fixture(scope="session")
 def browser(playwright_instance: Playwright) -> Generator[Browser, None, None]:
-    browser = playwright_instance.chromium.launch(headless=settings.headless)
+    browser = playwright_instance.chromium.launch(
+        headless=settings.headless, slow_mo=500
+    )
     yield browser
     browser.close()
 
