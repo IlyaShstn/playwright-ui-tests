@@ -1,0 +1,12 @@
+from playwright.sync_api import Page
+
+from src.pages.airport_page import AirportPage
+
+
+def test_switch_to_arrivals_tab(page: Page) -> None:
+    airport_page = AirportPage(page)
+    airport_page.open_alicante()
+    airport_page.accept_cookies_if_present()
+
+    airport_page.open_arrivals_tab()
+    airport_page.should_show_arrivals_tab_selected()

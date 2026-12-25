@@ -14,8 +14,18 @@ class AirportPage(BasePage):
         self.main_heading = page.locator("h1").first
         self.accept_cookies_btn = page.get_by_role(
             "button",
-            name=re.compile(r"accept|aceptar|agree", re.IGNORECASE),
+            name=re.compile(r"allow|accept|aceptar|agree", re.IGNORECASE),
         )
+        self.departures_tab = page.get_by_role(
+            "tab",
+            name=re.compile(r"Next Departures", re.IGNORECASE),
+        )
+        self.arrivals_tab = page.get_by_role(
+            "tab",
+            name=re.compile(r"Next Arrivals", re.IGNORECASE),
+        )
+        self.flight_rows = self.page.get_by_role("table").get_by_role("row")
+
 
     def open_alicante(self) -> Response | None:
         return self.open(settings.airport_path)
@@ -31,4 +41,18 @@ class AirportPage(BasePage):
         expect(self.page).to_have_url(re.compile(r"alicante-elche", re.IGNORECASE))
         expect(self.page).to_have_title(re.compile(r"Alicante", re.IGNORECASE))
         expect(self.main_heading).to_be_visible()
+
+    def open_departures_tab(self) -> None:
+        self.click(self.departures_tab)
+
+    def open_arrivals_tab(self) -> None:
+        self.click(self.arrivals_tab)
+
+
+
+    def should_show_arrivals_tab_selected(self) -> None:
+        expect(self.arrivals_tab).to_have_attribute("aria-selected", "true")
+
+    def should_have_flight_rows(self) -> None:
+            expect(self.flight_rows.first).to_be_visible()
 
