@@ -25,6 +25,14 @@ class AirportPage(BasePage):
             name=re.compile(r"Next Arrivals", re.IGNORECASE),
         )
         self.flight_rows = self.page.get_by_role("table").get_by_role("row")
+        self.flight_number_input = self.page.get_by_role(
+            "textbox",
+            name=re.compile(r"IBE1212", re.IGNORECASE),
+        )
+        self.search_flight_button = self.page.get_by_role(
+            "button",
+            name=re.compile(r"Search Flight No", re.IGNORECASE),
+        )
 
 
     def open_alicante(self) -> Response | None:
@@ -48,11 +56,21 @@ class AirportPage(BasePage):
     def open_arrivals_tab(self) -> None:
         self.click(self.arrivals_tab)
 
-
-
     def should_show_arrivals_tab_selected(self) -> None:
         expect(self.arrivals_tab).to_have_attribute("aria-selected", "true")
 
     def should_have_flight_rows(self) -> None:
-            expect(self.flight_rows.first).to_be_visible()
+        expect(self.flight_rows.first).to_be_visible()
+
+    def search_flight_by_number(self, flight_number: str) -> None:
+        self.flight_number_input.fill(flight_number)
+        self.click(self.search_flight_button)
+
+    def should_show_search_results_page(self) -> None:
+        expect(self.page).to_have_url(
+            re.compile(r"flight-info|vuelos|infovuelos", re.IGNORECASE)
+        )
+        expect(
+            self.page.get_by_role("heading", name=re.compile(r"Welcome to Flightinfo", re.IGNORECASE))
+        ).to_be_visible()
 

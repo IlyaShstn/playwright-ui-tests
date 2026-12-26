@@ -12,3 +12,12 @@ def test_switch_to_arrivals_tab(page: Page) -> None:
     airport_page.should_show_arrivals_tab_selected()
 
     airport_page.should_have_flight_rows()
+
+def test_search_flight_by_number(page: Page) -> None:
+    airport_page = AirportPage(page)
+    airport_page.open_alicante()
+    airport_page.accept_cookies_if_present()
+
+    airport_page.search_flight_by_number("IBE1212")
+    airport_page.should_show_search_results_page()
+
