@@ -66,11 +66,3 @@ class AirportPage(BasePage):
         self.flight_number_input.fill(flight_number)
         self.click(self.search_flight_button)
 
-    def should_show_search_results_page(self) -> None:
-        expect(self.page).to_have_url(
-            re.compile(r"flight-info|vuelos|infovuelos", re.IGNORECASE)
-        )
-        expect(
-            self.page.get_by_role("heading", name=re.compile(r"Welcome to Flightinfo", re.IGNORECASE))
-        ).to_be_visible()
-
