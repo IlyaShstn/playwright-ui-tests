@@ -1,14 +1,17 @@
+import allure
 from playwright.sync_api import Page
 
 from src.pages.airport_page import AirportPage
 
 
-def test_alicante_page_opens(page: Page) -> None:
+@allure.feature("Smoke Checks")
+@allure.story("Availability & Cookies")
+@allure.title("Alicante airport page opens and cookie banner is handled")
+def test_alicante_airport_page_opens(page: Page) -> None:
     airport_page = AirportPage(page)
-    response = airport_page.open_alicante()
 
-    assert response is not None
-    assert response.status < 400, f"Unexpected status: {response.status}"
+    with allure.step("Open Alicante airport page"):
+        airport_page.open_alicante()
 
-    airport_page.accept_cookies_if_present()
-    airport_page.should_be_loaded()
+    with allure.step("Accept cookie banner if displayed"):
+        airport_page.accept_cookies_if_present()

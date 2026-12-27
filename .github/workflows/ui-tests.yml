@@ -1,27 +1,28 @@
-name: UI Tests
-
-on:
-  pull_request:
-  workflow_dispatch:
-
-jobs:
-  playwright:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install dependencies
-        run: |
-          pip install -U pip pytest playwright pytest-xdist pydantic-settings
-          playwright install --with-deps chromium
-      - name: Run smoke tests
+      - name: Run Playwright tests with Allure
         env:
           HEADLESS: "true"
-        run: pytest tests/smoke -n auto
-      - uses: actions/upload-artifact@v4
+        run: python -m pytest -v --alluredir=allure-results
+
+      - name: Get Allure history
+        uses: actions/checkout@v4
+        if: always()
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Generate Allure report
+        uses: simple-elf/allure-report-action@v1.7
         if: always()
         with:
-          name: playwright-artifacts
-          path: artifacts/
+          allure_results: allure-results
+          allure_history: allure-history
+          keep_reports: 20
+
+      - name: Deploy Allure report to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        if: always()
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: allure-history
+          publish_branch: gh-pages

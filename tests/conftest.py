@@ -1,6 +1,6 @@
 from collections.abc import Generator
 from pathlib import Path
-
+import allure
 import pytest
 from playwright.sync_api import Browser, BrowserContext, Page, Playwright, sync_playwright
 
@@ -44,9 +44,25 @@ def page(context: BrowserContext, request: pytest.FixtureRequest) -> Generator[P
         artifacts_dir.mkdir(exist_ok=True)
         page.screenshot(path=artifacts_dir / f"{request.node.name}.png", full_page=True)
 
-
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
-def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[None]) -> Generator[None, None, None]:
+def pytest_runtest_makereport(item, call):
     outcome = yield
-    rep = outcome.get_result()
-    setattr(item, f"rep_{rep.when}", rep)
+    report = outcome.get_result()
+
+    if report.when == "call" and report.failed:
+        page = item.funcargs.get("page")
+        if page is not None:
+            try:
+                screenshot = page.screenshot(full_page=True)
+                allure.attach(
+                    screenshot,
+                    name="failure_screenshot",
+                    attachment_type=allure.attachment_type.PNG,
+                )
+                allure.attach(
+                    page.url,
+                    name="page_url",
+                    attachment_type=allure.attachment_type.TEXT,
+                )
+            except Exception:
+                pass
