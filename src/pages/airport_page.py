@@ -33,6 +33,23 @@ class AirportPage(BasePage):
             "button",
             name=re.compile(r"Search Flight No", re.IGNORECASE),
         )
+        self.departures_tab = self.page.get_by_role(
+            "tab",
+            name=re.compile(r"Next Departures", re.IGNORECASE),
+        )
+        self.origin_input = self.page.get_by_role(
+            "textbox",
+            name=re.compile(r"Enter origin", re.IGNORECASE),
+        )
+        self.search_arrivals_button = self.page.get_by_role(
+            "button",
+            name=re.compile(r"Search arrivals", re.IGNORECASE),
+        )
+        self.results_presentation = self.page.get_by_role(
+            "region",
+            name=re.compile(r"Presentacion Infovuelos", re.IGNORECASE),
+        )
+
 
 
     def open_alicante(self) -> Response | None:
@@ -65,4 +82,56 @@ class AirportPage(BasePage):
     def search_flight_by_number(self, flight_number: str) -> None:
         self.flight_number_input.fill(flight_number)
         self.click(self.search_flight_button)
+
+    def get_first_flight_number(self) -> str:
+        self.should_have_flight_rows()
+        flight_cells = self.page.get_by_role("table").get_by_role("cell")
+        expect(flight_cells.first).to_be_visible()
+        flight_number_pattern = re.compile(r"^[A-Z]{2,3}\d{3,4}$")
+
+        count = flight_cells.count()
+        for index in range(count):
+            text = flight_cells.nth(index).inner_text().strip()
+            if flight_number_pattern.match(text):
+                return text
+
+        raise AssertionError("Не удалось найти номер рейса в таблице табло")
+
+    def open_departures_tab(self) -> None:
+        self.click(self.departures_tab)
+
+    def should_show_departures_tab_selected(self) -> None:
+        expect(self.departures_tab).to_have_attribute("aria-selected", "true")
+
+    def get_first_row_texts(self) -> list[str]:
+        self.should_have_flight_rows()
+        table = self.page.get_by_role("table")
+        rows = table.get_by_role("row")
+
+        rows_count = rows.count()
+        for row_index in range(rows_count):
+            row = rows.nth(row_index)
+            cells = row.get_by_role("cell")
+            if cells.count() == 0:
+                continue
+
+            texts = [
+                cell.inner_text().strip()
+                for cell in cells.all()
+                if cell.inner_text().strip()
+            ]
+            if len(texts) >= 3:
+                return texts
+
+        # Фолбэк на случай, если ячейки рендерятся с задержкой после открытия вкладки
+        expect(table.get_by_role("cell").first).to_be_visible()
+        return [
+            cell.inner_text().strip()
+            for cell in table.get_by_role("cell").all()[:6]
+            if cell.inner_text().strip()
+        ]
+
+    def search_arrivals_by_origin(self, origin: str) -> None:
+        self.origin_input.fill(origin)
+        self.click(self.search_arrivals_button)
 

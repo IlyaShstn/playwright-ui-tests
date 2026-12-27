@@ -20,6 +20,9 @@ def test_search_flight_by_number(page: Page) -> None:
 
     airport_page.open_alicante()
     airport_page.accept_cookies_if_present()
-    airport_page.search_flight_by_number("IBE1212")
+    airport_page.open_arrivals_tab()
+
+    flight_number = airport_page.get_first_flight_number()
+    airport_page.search_flight_by_number(flight_number)
 
     flight_info_page.should_be_loaded()
