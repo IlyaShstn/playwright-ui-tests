@@ -1,0 +1,14 @@
+services:
+  ui-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    init: true
+    ipc: host
+    environment:
+      HEADLESS: "true"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./allure-results:/app/allure-results
