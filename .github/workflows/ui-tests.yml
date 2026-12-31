@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+  schedule:
+    # Every Monday at 09:00 MSK (06:00 UTC)
+    - cron: "0 6 * * 1"
 
 permissions:
   contents: write
